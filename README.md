@@ -1,10 +1,8 @@
-# <Nama Ide> · ALP Database Group <nama-group>
+# Smart Bill · ALP Database Group Kelompok 6
 
-Ide: `<nama ide>` · Tema: `Perbankan | E-commerce | Logistik | Others` · Awalan tabel: `<AWALAN>_` · Anggota: `<nama panggilan, peran>`
+Ide: `Smart Bill (Manajemen Autodebet & Pengingat Tagihan)` · Tema: `Perbankan` · Awalan tabel: `K6_` · Anggota: `Kelompok 6 (Lita, Charles, Kris)`
 
 Repo ini berisi database ALP group dari sesi 21-23, dipresentasikan di akhir sesi 24, lalu diserahkan ke pengajar backend (Node.js/Express). Titik awalnya folder starter ide dari instruktur (`docs/product-brief.md`, `docs/erd.drawio.png`, `docs/data-dictionary.md`). Semua data simulasi: kode bertanda `SIM`, email `example.com`, tanpa data nasabah atau data internal bank.
-
-Isi setiap bagian bertanda `TODO`. Hapus baris petunjuk (`> ...`) setelah bagian terisi.
 
 ## Alur project
 
@@ -36,35 +34,37 @@ flowchart LR
 
 ## Masalah dan pengguna
 
-> TODO sesi 21: ringkas dari `docs/product-brief.md` (masalah, pengguna, produk BNI), lalu sesuaikan dengan keputusan group. Instruksi ALP: ide terintegrasi dengan produk BNI yang sudah ada, atau menjadi lini bisnis baru BNI.
-
-**Ide:** TODO
+**Ide:** Fitur *Smart Bill* terpusat untuk mengelola autodebet tagihan rutin dan langganan, mengirim pengingat sebelum jatuh tempo/debet, serta menyatukan riwayat transaksi tagihan nasabah.
 
 | Posisi ide | Isi |
 | --- | --- |
-| Jenis ide | `Integrasi produk BNI yang sudah ada` atau `Lini bisnis baru BNI` |
-| Produk BNI yang dikaitkan | TODO (mis. wondr by BNI, wondr Merchant, BNIdirect bisnis, BNI Virtual Account, BNI Xpora) |
-| Titik integrasi di database | TODO (tabel dan kolom yang mewakili integrasi, mis. `<AWALAN>_PAYMENTS.method`) |
+| Jenis ide | Integrasi produk BNI yang sudah ada |
+| Produk BNI yang dikaitkan | wondr by BNI (menu Bayar/Beli & rekening sumber dana BNI) |
+| Titik integrasi di database | `K6_FUNDING_ACCOUNTS.account_number`, `K6_BILLER_CATALOG.biller_code`, serta `K6_SMART_BILL_TRANSACTIONS.execution_mode` (`AUTO_DEBIT` / `MANUAL_PAY`) dan `core_reference_no` |
 
 Integrasi disimulasikan di database group dengan data `SIM`, tanpa API atau data nasabah sungguhan.
 
 | Pengguna | Kebutuhan |
 | --- | --- |
-| TODO | TODO |
+| Nasabah wondr by BNI | Mengatur jadwal autodebet bulanan, batas maksimum debet, pengingat sebelum tanggal debet, serta memantau riwayat tagihan terbayar/gagal dalam satu tempat |
+| Operator / Admin internal | Memantau katalog mitra tagihan (`biller`), status eksekusi autodebet (`SUCCESS`, `FAILED_FUNDS`, `FAILED_LIMIT`, `FAILED_API`), serta rekonsiliasi nomor referensi transaksi |
+| Auditor / Backend API | Mengakses data tervalidasi, laporan ringkasan, dan endpoint transaksi secara konsisten dengan kontrol peran |
 
 ## Fitur MVP
 
-> TODO sesi 21: salin dari `docs/product-brief.md` bagian Fitur MVP, lalu sesuaikan dengan backlog CP1 group. Setiap tabel di ERD harus dipakai minimal satu fitur.
-
-1. Login dengan role `TODO`, `TODO`, `TODO`.
-2. TODO
+1. Login dengan role `ADMIN`, `OPERATOR`, `AUDITOR` melalui `K6_APP_USERS`.
+2. Manajemen profil nasabah (`K6_WONDR_USERS`) dan rekening sumber dana (`K6_FUNDING_ACCOUNTS`) termasuk pengecekan saldo dan status rekening.
+3. Katalog mitra tagihan (`K6_BILLER_CATALOG`) beserta kategori, jenis tagihan, biaya admin, dan dukungan autodebet.
+4. Pengaturan jadwal autodebet (`K6_SMART_BILL_SCHEDULES`) meliputi tanggal debet (`1..28`), batas maksimum debet, hari pengingat, persetujuan nasabah, dan status jadwal.
+5. Pengiriman dan pelacakan pengingat tagihan (`K6_BILL_REMINDERS`) sebelum tanggal debet (`H_MINUS_3`, `H_MINUS_1`, `LOW_BALANCE`).
+6. Pencatatan dan riwayat eksekusi pembayaran/autodebet (`K6_SMART_BILL_TRANSACTIONS`) beserta nomor referensi inti dan status eksekusi.
 
 ## Cara menjalankan
 
 1. Pastikan container `oracle-alp` jalan (`docker ps` menunjukkan `(healthy)`).
-2. Buka `db/00-run-all.sql` di VS Code, pasang koneksi `ALP_DEV @ FREEPDB1`, tekan **F5**.
-3. Hasil akhir: `TODO` (salin tabel jumlah baris dari output 00-run-all.sql).
-4. Test aturan data: `db/03-test-invalid.sql`, **F5**. Semua perintah harus ditolak.
+2. Buka `db/00-run-all.sql` di VS Code, pasang koneksi `KELOMPOK6 @ FREEPDB1`, tekan **F5**.
+3. Hasil akhir: Isi dengan output ringkasan jumlah baris per tabel `K6_` setelah menjalankan `00-run-all.sql` (`K6_WONDR_USERS`, `K6_FUNDING_ACCOUNTS`, `K6_BILLER_CATALOG`, `K6_SMART_BILL_SCHEDULES`, `K6_BILL_REMINDERS`, `K6_SMART_BILL_TRANSACTIONS`, `K6_APP_USERS`).
+4. Test aturan data: `db/03-test-invalid.sql`, **F5**. Semua perintah harus ditolak (`ORA-02290`, `ORA-00001`, `ORA-02292`).
 5. Test transaksi: `db/06-transaksi.sql`, **F5**.
 
 Isi folder `db/` dan urutan yang dipanggil `00-run-all.sql`:
@@ -101,68 +101,73 @@ flowchart TB
 
 ## ERD
 
-> TODO sesi 21: gambar di bawah adalah `docs/erd.drawio.png`. Timpa dengan ERD starter dari folder ide, buka di VS Code (editor Draw.io), sesuaikan dengan fitur MVP group, simpan. Setiap perubahan dari starter dicatat di `docs/starter-changes.md`.
-
 ![ERD](docs/erd.drawio.png)
-
-> TODO sesi 21: satu baris per relasi, dengan arti bisnisnya.
 
 | Relasi | Arti |
 | --- | --- |
-| `<TABEL_PARENT> 1:N <TABEL_CHILD>` | TODO |
+| `K6_WONDR_USERS 1:N K6_FUNDING_ACCOUNTS` | Satu nasabah wondr dapat memiliki satu atau lebih rekening sumber dana BNI |
+| `K6_WONDR_USERS 1:N K6_SMART_BILL_SCHEDULES` | Satu nasabah dapat mengatur beberapa jadwal autodebet tagihan |
+| `K6_FUNDING_ACCOUNTS 1:N K6_SMART_BILL_SCHEDULES` | Satu rekening sumber dana dapat membiayai beberapa jadwal autodebet |
+| `K6_BILLER_CATALOG 1:N K6_SMART_BILL_SCHEDULES` | Satu mitra tagihan dapat terdaftar pada banyak jadwal autodebet nasabah |
+| `K6_SMART_BILL_SCHEDULES 1:N K6_BILL_REMINDERS` | Satu jadwal autodebet dapat memicu beberapa notifikasi pengingat per periode tagihan |
+| `K6_SMART_BILL_SCHEDULES 1:N K6_SMART_BILL_TRANSACTIONS` | Satu jadwal autodebet menghasilkan catatan riwayat eksekusi pembayaran/debet |
+| `K6_FUNDING_ACCOUNTS 1:N K6_SMART_BILL_TRANSACTIONS` | Satu rekening sumber dana dapat terdebet pada banyak transaksi tagihan |
+| `K6_BILLER_CATALOG 1:N K6_SMART_BILL_TRANSACTIONS` | Satu mitra tagihan menjadi tujuan pembayaran pada banyak transaksi |
 
 ## Aturan data penting
 
-> TODO sesi 22: minimal 3 aturan `CHECK`/`UNIQUE` yang bermakna bisnis.
-
 | Aturan | Constraint | Alasan bisnis |
 | --- | --- | --- |
-| TODO | `ck_<awalan>_...` | TODO |
+| Tanggal debet bulanan dibatasi tanggal 1–28 | `ck_k6_schedules_debit_day` | Menghindari ketidakkonsistenan jadwal pada bulan dengan jumlah hari kurang dari 30/31 (seperti Februari) |
+| Batas maksimum debet harus lebih besar dari 0 | `ck_k6_schedules_max_limit` | Mencegah jadwal autodebet dibuat tanpa batas nominal positif yang jelas |
+| Saldo rekening dan total debet tidak boleh negatif | `ck_k6_funding_accounts_balance`, `ck_k6_trx_total_debited` | Menjaga integritas saldo rekening agar tidak terjadi overdraft/saldo minus |
+| Nomor referensi inti transaksi harus unik | `uq_k6_trx_core_ref` | Mencegah pencatatan ganda (*double posting*) untuk transaksi yang sama dari sistem inti |
+| Kombinasi user, biller, dan nomor pelanggan unik | `uq_k6_schedules_user_biller_cust` | Mencegah duplikasi jadwal autodebet untuk tagihan yang sama pada satu nasabah |
 
 ## Peta fitur → tabel → query
 
-> TODO sesi 23: satu baris per fitur MVP. Kolom terakhir = endpoint yang nanti dibangun di sesi backend.
-
 | Fitur MVP | Tabel | Query / pola | Endpoint usulan |
 | --- | --- | --- | --- |
-| Login + role | `<AWALAN>_APP_USERS` | `SELECT ... WHERE username = :u` | `POST /auth/login` |
-| TODO | TODO | TODO | TODO |
+| Login + role | `K6_APP_USERS` | `SELECT ... WHERE username = :u` | `POST /auth/login` |
+| Daftar rekening sumber dana nasabah | `K6_FUNDING_ACCOUNTS`, `K6_WONDR_USERS` | `SELECT ... WHERE user_id = :user_id` | `GET /users/:userId/accounts` |
+| Katalog biller pendukung autodebet | `K6_BILLER_CATALOG` | `SELECT ... WHERE is_autodebet_supported = 1 AND status = 'ACTIVE'` | `GET /billers` |
+| Kelola jadwal autodebet | `K6_SMART_BILL_SCHEDULES` | `SELECT` / `INSERT` / `UPDATE` jadwal per `user_id` | `GET /schedules`, `POST /schedules`, `PATCH /schedules/:id` |
+| Riwayat pengingat tagihan | `K6_BILL_REMINDERS`, `K6_SMART_BILL_SCHEDULES` | `SELECT ... WHERE schedule_id = :schedule_id` | `GET /schedules/:id/reminders` |
+| Riwayat & eksekusi transaksi Smart Bill | `K6_SMART_BILL_TRANSACTIONS`, `K6_FUNDING_ACCOUNTS` | `SELECT` riwayat & transaksi `UPDATE` saldo + `INSERT` transaksi | `GET /transactions`, `POST /transactions/auto-debit` |
 
 ## Laporan untuk dashboard
 
-> TODO sesi 23: tempel hasil `SELECT * FROM <awalan>_lap_ringkasan` (ringkas), lalu hasil tiga view lain.
+Tempel hasil `SELECT * FROM k6_lap_ringkasan` setelah menjalankan `05-laporan.sql`, lalu sesuaikan tiga view berikut:
 
 | View | Hasil |
 | --- | --- |
-| `<AWALAN>_LAP_TANPA_PASANGAN` | TODO |
-| `<AWALAN>_CEK_VALIDASI` | 0 baris |
-| `<AWALAN>_QUERY_UTAMA` | TODO |
+| `K6_LAP_TANPA_PASANGAN` | Menampilkan nasabah simulasi tanpa jadwal autodebet (`CIF-SIM-004` dan/atau data `UJI` sesuai kondisi tabel) |
+| `K6_CEK_VALIDASI` | 0 baris |
+| `K6_QUERY_UTAMA` | Daftar transaksi `SUCCESS` pada rentang waktu yang difilter di view |
 
 ## Pertanyaan bisnis
 
-> TODO sesi 23: tiga pertanyaan yang dijawab view atau query group.
-
 | Pertanyaan | Dijawab oleh |
 | --- | --- |
-| TODO | TODO |
+| Berapa total transaksi berhasil dan total nominal debet per kategori serta mitra tagihan (di luar data uji)? | `K6_LAP_RINGKASAN` (`k6_lap_ringkasan`) |
+| Nasabah mana saja yang terdaftar tetapi belum memiliki jadwal autodebet aktif? | `K6_LAP_TANPA_PASANGAN` (`k6_lap_tanpa_pasangan`) |
+| Apakah ada transaksi berstatus `SUCCESS` yang nilai `total_debited`-nya tidak sama dengan `bill_amount + admin_fee`? | `K6_CEK_VALIDASI` (`k6_cek_validasi`) |
 
 ## Bukti cek
 
-> TODO sebelum presentasi: jalankan ketiga cek, tempel baris "Subtotal otomatis" dan hasil plan.
-
 | Cek | Skor |
 | --- | --- |
-| `cek-erd.mjs` (sesi 21) | TODO / 80 |
-| `cek-lab.sql` sesi 22 | TODO / 80 |
-| `cek-lab.sql` sesi 23 | TODO / 80 |
-| `00-run-all.sql` dua kali berturut-turut | TODO |
-| Plan query utama | cost TODO → TODO (`INDEX RANGE SCAN` ...) |
+| `cek-erd.mjs` (sesi 21) | Tempel skor `Subtotal otomatis` (mis. `XX / 80`) |
+| `cek-lab.sql` sesi 22 | Tempel skor `Subtotal otomatis` (mis. `XX / 80`) |
+| `cek-lab.sql` sesi 23 | Tempel skor `Subtotal otomatis` (mis. `XX / 80`) |
+| `00-run-all.sql` dua kali berturut-turut | Tempel status `PASS` / hasil eksekusi 2x tanpa error |
+| Plan query utama | cost `X` → `Y` (`INDEX RANGE SCAN` pada `K6_IDX_TRX_STATUS_EXEC_AT`) |
 
 ## Alur presentasi (5 menit)
 
 1. Masalah, ide dan produk BNI yang dikaitkan, fitur MVP (30 detik).
 2. ERD: entity pusat, relasi, tabel user + role, perubahan dari starter beserta alasannya, satu aturan data penting.
-3. Demo: `00-run-all.sql`, satu perintah dari `03-test-invalid.sql`, view `<awalan>_lap_ringkasan`.
+3. Demo: `00-run-all.sql`, satu perintah dari `03-test-invalid.sql`, view `k6_lap_ringkasan`.
 4. Peta fitur: 2-3 endpoint pertama.
 
 ## Checklist sebelum presentasi
@@ -171,7 +176,7 @@ flowchart TB
 - [ ] ERD punya tabel user + role; ERD dan data dictionary sama dengan tabel di database.
 - [ ] Bagian "Perubahan dari starter" di `docs/starter-changes.md` terisi.
 - [ ] `03-test-invalid.sql` minimal 3 perintah ditolak, kode ORA dicatat di komentar.
-- [ ] Empat view Lab 23 ada; `<awalan>_cek_validasi` 0 baris.
+- [ ] Empat view Lab 23 ada; `k6_cek_validasi` 0 baris.
 - [ ] Bagian "Bukti cek" terisi.
 - [ ] Posisi ide terhadap produk BNI terisi dan titik integrasinya ada di ERD.
 - [ ] Semua bagian `TODO` di README terisi.
