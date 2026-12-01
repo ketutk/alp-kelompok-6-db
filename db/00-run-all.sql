@@ -10,6 +10,10 @@
 @@05-laporan.sql
 @@07-index.sql
 
--- TODO sesi 22: ringkasan jumlah baris tiap tabel ALP group, mis.
--- SELECT '<AWALAN>_<TABEL_1>' AS tabel, COUNT(*) AS jumlah FROM <awalan>_<tabel_1>
--- UNION ALL SELECT '<AWALAN>_<TABEL_2>', COUNT(*) FROM <awalan>_<tabel_2>;
+-- Tampilkan jumlah baris pada setiap tabel yang dibuat oleh 01-ddl.sql.
+SELECT 'K6_USERS' AS tabel, COUNT(*) AS jumlah FROM k6_users
+UNION ALL SELECT 'K6_BILLERS', COUNT(*) FROM k6_billers
+UNION ALL SELECT 'K6_ACCOUNTS', COUNT(*) FROM k6_accounts
+UNION ALL SELECT 'K6_NOTIFICATION_PREFERENCES', COUNT(*) FROM k6_notification_preferences
+UNION ALL SELECT 'K6_SUBSCRIPTION_MANDATES', COUNT(*) FROM k6_subscription_mandates
+UNION ALL SELECT 'K6_TRANSACTION_LOGS', COUNT(*) FROM k6_transaction_logs;

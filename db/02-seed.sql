@@ -1,145 +1,133 @@
 -- 02 Data contoh (Lab sesi 22) - Data simulasi bertanda SIM, tanpa pasangan untuk nasabah ke-4
 
-INSERT INTO k6_app_users (username, password_hash, full_name, role, is_active)
-VALUES ('admin_sim', 'HASH-SIMULASI-BUKAN-PASSWORD', 'Admin Smart Bill SIM', 'ADMIN', 1);
+-- 1. Pengguna: staf admin internal BNI & nasabah mobile wondr
+INSERT INTO k6_users (cif_number, email, password_hash, full_name, phone_number, role, status)
+VALUES (NULL, 'ops.sim@example.com', 'HASH-SIMULASI-BUKAN-PASSWORD', 'Admin Ops SubSync SIM', '081100000001', 'ADMIN_OPS', 'ACTIVE');
 
-INSERT INTO k6_app_users (username, password_hash, full_name, role, is_active)
-VALUES ('ops_sim', 'HASH-SIMULASI-BUKAN-PASSWORD', 'Operator Smart Bill SIM', 'OPERATOR', 1);
+INSERT INTO k6_users (cif_number, email, password_hash, full_name, phone_number, role, status)
+VALUES (NULL, 'biz.sim@example.com', 'HASH-SIMULASI-BUKAN-PASSWORD', 'Admin Biz SubSync SIM', '081100000002', 'ADMIN_BIZ', 'ACTIVE');
 
-INSERT INTO k6_app_users (username, password_hash, full_name, role, is_active)
-VALUES ('audit_sim', 'HASH-SIMULASI-BUKAN-PASSWORD', 'Auditor Smart Bill SIM', 'AUDITOR', 1);
+INSERT INTO k6_users (cif_number, email, password_hash, full_name, phone_number, role, status)
+VALUES ('CIF-SIM-001', 'raka.sim@example.com', 'HASH-SIMULASI-BUKAN-PASSWORD', 'Raka Pratama SIM', '081234567801', 'NASABAH', 'ACTIVE');
 
-INSERT INTO k6_wondr_users (cif_number, full_name, phone_number, email, fcm_device_token, account_status)
-VALUES ('CIF-SIM-001', 'Raka Pratama SIM', '081234567801', 'raka.sim@example.com', 'FCM-SIM-001', 'ACTIVE');
+INSERT INTO k6_users (cif_number, email, password_hash, full_name, phone_number, role, status)
+VALUES ('CIF-SIM-002', 'siti.sim@example.com', 'HASH-SIMULASI-BUKAN-PASSWORD', 'Siti Rahma SIM', '081234567802', 'NASABAH', 'ACTIVE');
 
-INSERT INTO k6_wondr_users (cif_number, full_name, phone_number, email, fcm_device_token, account_status)
-VALUES ('CIF-SIM-002', 'Siti Rahma SIM', '081234567802', 'siti.sim@example.com', 'FCM-SIM-002', 'ACTIVE');
+INSERT INTO k6_users (cif_number, email, password_hash, full_name, phone_number, role, status)
+VALUES ('CIF-SIM-003', 'bima.sim@example.com', 'HASH-SIMULASI-BUKAN-PASSWORD', 'Bima Santoso SIM', '081234567803', 'NASABAH', 'ACTIVE');
 
-INSERT INTO k6_wondr_users (cif_number, full_name, phone_number, email, fcm_device_token, account_status)
-VALUES ('CIF-SIM-003', 'Bima Santoso SIM', '081234567803', 'bima.sim@example.com', 'FCM-SIM-003', 'ACTIVE');
+-- Nasabah ke-4 sengaja tidak punya rekening/mandat pasangan untuk laporan tanpa pasangan
+INSERT INTO k6_users (cif_number, email, password_hash, full_name, phone_number, role, status)
+VALUES ('CIF-SIM-004', 'dina.sim@example.com', 'HASH-SIMULASI-BUKAN-PASSWORD', 'Dina Lestari SIM', '081234567804', 'NASABAH', 'ACTIVE');
 
--- Nasabah ke-4 sengaja tidak punya jadwal/rekening pasangan untuk laporan tanpa pasangan
-INSERT INTO k6_wondr_users (cif_number, full_name, phone_number, email, fcm_device_token, account_status)
-VALUES ('CIF-SIM-004', 'Dina Lestari SIM', '081234567804', 'dina.sim@example.com', 'FCM-SIM-004', 'ACTIVE');
+-- 2. Katalog biller Direct API
+INSERT INTO k6_billers (biller_code, display_name, category, billing_nature, fixed_amount, bni_fee, merchant_fee, regex_validator, endpoint_url, logo_url, status)
+VALUES ('SPOTIFY_SIM', 'Spotify Premium SIM', 'STREAMING', 'FIXED', 54990.00, 1500.00, 0.00, '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$', 'https://api.example.com/mock/spotify/charge', 'https://cdn.example.com/logos/spotify.png', 'ACTIVE');
 
-INSERT INTO k6_biller_catalog (biller_code, biller_name, category, billing_type, admin_fee, is_autodebet_supported, status)
-VALUES ('PLN-SIM', 'PLN Pascabayar SIM', 'LISTRIK', 'POSTPAID_INQUIRY', 2500, 1, 'ACTIVE');
+INSERT INTO k6_billers (biller_code, display_name, category, billing_nature, fixed_amount, bni_fee, merchant_fee, regex_validator, endpoint_url, logo_url, status)
+VALUES ('NETFLIX_SIM', 'Netflix Standard SIM', 'STREAMING', 'FIXED', 186000.00, 2000.00, 0.00, '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$', 'https://api.example.com/mock/netflix/charge', 'https://cdn.example.com/logos/netflix.png', 'ACTIVE');
 
-INSERT INTO k6_biller_catalog (biller_code, biller_name, category, billing_type, admin_fee, is_autodebet_supported, status)
-VALUES ('BPJS-SIM', 'BPJS Kesehatan SIM', 'BPJS', 'POSTPAID_INQUIRY', 2500, 1, 'ACTIVE');
+INSERT INTO k6_billers (biller_code, display_name, category, billing_nature, fixed_amount, bni_fee, merchant_fee, regex_validator, endpoint_url, logo_url, status)
+VALUES ('PLN_SIM', 'PLN Pascabayar SIM', 'UTILITIES', 'DYNAMIC', 0.00, 2500.00, 1000.00, '^IDPEL-SIM-[0-9]{3}$', 'https://api.example.com/mock/pln/inquiry', 'https://cdn.example.com/logos/pln.png', 'ACTIVE');
 
-INSERT INTO k6_biller_catalog (biller_code, biller_name, category, billing_type, admin_fee, is_autodebet_supported, status)
-VALUES ('NET-SIM', 'IndiHome Fiber SIM', 'INTERNET', 'POSTPAID_INQUIRY', 3000, 1, 'ACTIVE');
+INSERT INTO k6_billers (biller_code, display_name, category, billing_nature, fixed_amount, bni_fee, merchant_fee, regex_validator, endpoint_url, logo_url, status)
+VALUES ('INDIHOME_SIM', 'IndiHome Fiber SIM', 'TELCO', 'DYNAMIC', 0.00, 2500.00, 1500.00, '^INET-SIM-[0-9]{3}$', 'https://api.example.com/mock/indihome/inquiry', 'https://cdn.example.com/logos/indihome.png', 'ACTIVE');
 
-INSERT INTO k6_biller_catalog (biller_code, biller_name, category, billing_type, admin_fee, is_autodebet_supported, status)
-VALUES ('SUB-SIM', 'Streaming Musik SIM', 'LANGGANAN', 'FIXED_SUBSCRIPTION', 0, 1, 'ACTIVE');
-
-INSERT INTO k6_funding_accounts (user_id, account_number, account_type, balance, is_primary, account_status)
+-- 3. Rekening operasional nasabah
+INSERT INTO k6_accounts (user_id, account_number, account_type, balance, currency, status)
 VALUES (
-    (SELECT user_id FROM k6_wondr_users WHERE cif_number = 'CIF-SIM-001'),
-    '1001000001', 'TAPLUS', 15000000, 1, 'ACTIVE'
+    (SELECT user_id FROM k6_users WHERE cif_number = 'CIF-SIM-001'),
+    '1001000001', 'BNI TAPLUS', 15000000.00, 'IDR', 'ACTIVE'
 );
 
-INSERT INTO k6_funding_accounts (user_id, account_number, account_type, balance, is_primary, account_status)
+INSERT INTO k6_accounts (user_id, account_number, account_type, balance, currency, status)
 VALUES (
-    (SELECT user_id FROM k6_wondr_users WHERE cif_number = 'CIF-SIM-002'),
-    '1001000002', 'TAPLUS_MUDA', 5000000, 1, 'ACTIVE'
+    (SELECT user_id FROM k6_users WHERE cif_number = 'CIF-SIM-002'),
+    '1001000002', 'BNI TAPLUS MUDA', 5000000.00, 'IDR', 'ACTIVE'
 );
 
-INSERT INTO k6_funding_accounts (user_id, account_number, account_type, balance, is_primary, account_status)
+INSERT INTO k6_accounts (user_id, account_number, account_type, balance, currency, status)
 VALUES (
-    (SELECT user_id FROM k6_wondr_users WHERE cif_number = 'CIF-SIM-003'),
-    '1001000003', 'GIRO', 25000000, 1, 'ACTIVE'
+    (SELECT user_id FROM k6_users WHERE cif_number = 'CIF-SIM-003'),
+    '1001000003', 'BNI TAPLUS BISNIS', 25000000.00, 'IDR', 'ACTIVE'
 );
 
-INSERT INTO k6_smart_bill_schedules (
-    user_id, account_id, biller_id, customer_bill_number, bill_alias,
-    debit_day_of_month, max_debit_limit, reminder_days_before, autodebet_status, next_run_date
+-- 4. Preferensi notifikasi nasabah
+INSERT INTO k6_notification_preferences (user_id, days_before, is_enabled, alert_on_price_hike, alert_on_inactivity)
+VALUES (
+    (SELECT user_id FROM k6_users WHERE cif_number = 'CIF-SIM-001'),
+    3, 'Y', 'Y', 'Y'
+);
+
+INSERT INTO k6_notification_preferences (user_id, days_before, is_enabled, alert_on_price_hike, alert_on_inactivity)
+VALUES (
+    (SELECT user_id FROM k6_users WHERE cif_number = 'CIF-SIM-002'),
+    2, 'Y', 'Y', 'N'
+);
+
+INSERT INTO k6_notification_preferences (user_id, days_before, is_enabled, alert_on_price_hike, alert_on_inactivity)
+VALUES (
+    (SELECT user_id FROM k6_users WHERE cif_number = 'CIF-SIM-003'),
+    5, 'Y', 'Y', 'Y'
+);
+
+-- 5. Mandat autodebet & biometrik awal
+INSERT INTO k6_subscription_mandates (
+    user_id, account_id, biller_id, customer_ref_number, billing_cycle_day,
+    biometric_token, is_biometric_verified, status, last_detected_amount, last_activity_date, is_inactivity_flagged
 )
 VALUES (
-    (SELECT user_id FROM k6_wondr_users WHERE cif_number = 'CIF-SIM-001'),
-    (SELECT account_id FROM k6_funding_accounts WHERE account_number = '1001000001'),
-    (SELECT biller_id FROM k6_biller_catalog WHERE biller_code = 'PLN-SIM'),
-    'IDPEL-SIM-101', 'Listrik Rumah SIM', 15, 1000000, 3, 'ACTIVE', DATE '2026-12-15'
+    (SELECT user_id FROM k6_users WHERE cif_number = 'CIF-SIM-001'),
+    (SELECT account_id FROM k6_accounts WHERE account_number = '1001000001'),
+    (SELECT biller_id FROM k6_billers WHERE biller_code = 'PLN_SIM'),
+    'IDPEL-SIM-101', 15, 'BIO-SIM-101-XF9', 'Y', 'ACTIVE', 450000.00, DATE '2026-11-28', 'N'
 );
 
-INSERT INTO k6_smart_bill_schedules (
-    user_id, account_id, biller_id, customer_bill_number, bill_alias,
-    debit_day_of_month, max_debit_limit, reminder_days_before, autodebet_status, next_run_date
+INSERT INTO k6_subscription_mandates (
+    user_id, account_id, biller_id, customer_ref_number, billing_cycle_day,
+    biometric_token, is_biometric_verified, status, last_detected_amount, last_activity_date, is_inactivity_flagged
 )
 VALUES (
-    (SELECT user_id FROM k6_wondr_users WHERE cif_number = 'CIF-SIM-002'),
-    (SELECT account_id FROM k6_funding_accounts WHERE account_number = '1001000002'),
-    (SELECT biller_id FROM k6_biller_catalog WHERE biller_code = 'BPJS-SIM'),
-    'VA-SIM-202', 'BPJS Keluarga SIM', 10, 500000, 3, 'ACTIVE', DATE '2026-12-10'
+    (SELECT user_id FROM k6_users WHERE cif_number = 'CIF-SIM-002'),
+    (SELECT account_id FROM k6_accounts WHERE account_number = '1001000002'),
+    (SELECT biller_id FROM k6_billers WHERE biller_code = 'SPOTIFY_SIM'),
+    'siti.sim@example.com', 10, 'BIO-SIM-202-QA2', 'Y', 'ACTIVE', 54990.00, DATE '2026-11-25', 'N'
 );
 
-INSERT INTO k6_smart_bill_schedules (
-    user_id, account_id, biller_id, customer_bill_number, bill_alias,
-    debit_day_of_month, max_debit_limit, reminder_days_before, autodebet_status, next_run_date
+INSERT INTO k6_subscription_mandates (
+    user_id, account_id, biller_id, customer_ref_number, billing_cycle_day,
+    biometric_token, is_biometric_verified, status, last_detected_amount, last_activity_date, is_inactivity_flagged
 )
 VALUES (
-    (SELECT user_id FROM k6_wondr_users WHERE cif_number = 'CIF-SIM-003'),
-    (SELECT account_id FROM k6_funding_accounts WHERE account_number = '1001000003'),
-    (SELECT biller_id FROM k6_biller_catalog WHERE biller_code = 'NET-SIM'),
-    'INET-SIM-303', 'Internet Kantor SIM', 20, 1500000, 3, 'ACTIVE', DATE '2026-12-20'
+    (SELECT user_id FROM k6_users WHERE cif_number = 'CIF-SIM-003'),
+    (SELECT account_id FROM k6_accounts WHERE account_number = '1001000003'),
+    (SELECT biller_id FROM k6_billers WHERE biller_code = 'NETFLIX_SIM'),
+    'bima.sim@example.com', 20, 'BIO-SIM-303-MM1', 'Y', 'ACTIVE', 186000.00, DATE '2026-10-01', 'Y'
 );
 
-INSERT INTO k6_bill_reminders (
-    schedule_id, billing_period, inquired_amount, reminder_type, scheduled_send_at, sent_at, delivery_status
+-- 6. Log transaksi autodebet SIM
+INSERT INTO k6_transaction_logs (
+    mandate_id, amount, fee_amount, total_debited, status, response_code, failure_reason, retry_count, idempotency_key, executed_at
 )
 VALUES (
-    (SELECT schedule_id FROM k6_smart_bill_schedules WHERE customer_bill_number = 'IDPEL-SIM-101'),
-    '2026-11', 450000, 'H_MINUS_3', TIMESTAMP '2026-11-12 08:00:00', TIMESTAMP '2026-11-12 08:00:05', 'SENT'
+    (SELECT mandate_id FROM k6_subscription_mandates WHERE customer_ref_number = 'IDPEL-SIM-101'),
+    450000.00, 2500.00, 452500.00, 'SUCCESS', '200', NULL, 0, 'IDEM-SIM-20261115-001', TIMESTAMP '2026-11-15 09:00:00'
 );
 
-INSERT INTO k6_bill_reminders (
-    schedule_id, billing_period, inquired_amount, reminder_type, scheduled_send_at, sent_at, delivery_status
+INSERT INTO k6_transaction_logs (
+    mandate_id, amount, fee_amount, total_debited, status, response_code, failure_reason, retry_count, idempotency_key, executed_at
 )
 VALUES (
-    (SELECT schedule_id FROM k6_smart_bill_schedules WHERE customer_bill_number = 'VA-SIM-202'),
-    '2026-11', 150000, 'H_MINUS_3', TIMESTAMP '2026-11-07 08:00:00', TIMESTAMP '2026-11-07 08:00:02', 'READ'
+    (SELECT mandate_id FROM k6_subscription_mandates WHERE customer_ref_number = 'siti.sim@example.com'),
+    54990.00, 1500.00, 56490.00, 'SUCCESS', '200', NULL, 0, 'IDEM-SIM-20261110-002', TIMESTAMP '2026-11-10 09:00:00'
 );
 
-INSERT INTO k6_bill_reminders (
-    schedule_id, billing_period, inquired_amount, reminder_type, scheduled_send_at, sent_at, delivery_status
+INSERT INTO k6_transaction_logs (
+    mandate_id, amount, fee_amount, total_debited, status, response_code, failure_reason, retry_count, idempotency_key, executed_at
 )
 VALUES (
-    (SELECT schedule_id FROM k6_smart_bill_schedules WHERE customer_bill_number = 'INET-SIM-303'),
-    '2026-11', 385000, 'H_MINUS_3', TIMESTAMP '2026-11-17 08:00:00', TIMESTAMP '2026-11-17 08:00:04', 'SENT'
-);
-
-INSERT INTO k6_smart_bill_transactions (
-    schedule_id, account_id, biller_id, billing_period,
-    bill_amount, admin_fee, total_debited, execution_mode, trx_status, core_reference_no, executed_at
-)
-VALUES (
-    (SELECT schedule_id FROM k6_smart_bill_schedules WHERE customer_bill_number = 'IDPEL-SIM-101'),
-    (SELECT account_id FROM k6_funding_accounts WHERE account_number = '1001000001'),
-    (SELECT biller_id FROM k6_biller_catalog WHERE biller_code = 'PLN-SIM'),
-    '2026-11', 450000, 2500, 452500, 'AUTO_DEBIT', 'SUCCESS', 'REF-SIM-20261115-001', TIMESTAMP '2026-11-15 09:00:00'
-);
-
-INSERT INTO k6_smart_bill_transactions (
-    schedule_id, account_id, biller_id, billing_period,
-    bill_amount, admin_fee, total_debited, execution_mode, trx_status, core_reference_no, executed_at
-)
-VALUES (
-    (SELECT schedule_id FROM k6_smart_bill_schedules WHERE customer_bill_number = 'VA-SIM-202'),
-    (SELECT account_id FROM k6_funding_accounts WHERE account_number = '1001000002'),
-    (SELECT biller_id FROM k6_biller_catalog WHERE biller_code = 'BPJS-SIM'),
-    '2026-11', 150000, 2500, 152500, 'AUTO_DEBIT', 'SUCCESS', 'REF-SIM-20261110-002', TIMESTAMP '2026-11-10 09:00:00'
-);
-
-INSERT INTO k6_smart_bill_transactions (
-    schedule_id, account_id, biller_id, billing_period,
-    bill_amount, admin_fee, total_debited, execution_mode, trx_status, core_reference_no, executed_at
-)
-VALUES (
-    (SELECT schedule_id FROM k6_smart_bill_schedules WHERE customer_bill_number = 'INET-SIM-303'),
-    (SELECT account_id FROM k6_funding_accounts WHERE account_number = '1001000003'),
-    (SELECT biller_id FROM k6_biller_catalog WHERE biller_code = 'NET-SIM'),
-    '2026-11', 385000, 3000, 388000, 'AUTO_DEBIT', 'SUCCESS', 'REF-SIM-20261120-003', TIMESTAMP '2026-11-20 09:00:00'
+    (SELECT mandate_id FROM k6_subscription_mandates WHERE customer_ref_number = 'bima.sim@example.com'),
+    186000.00, 2000.00, 188000.00, 'SUCCESS', '200', NULL, 0, 'IDEM-SIM-20261120-003', TIMESTAMP '2026-11-20 09:00:00'
 );
 
 COMMIT;
