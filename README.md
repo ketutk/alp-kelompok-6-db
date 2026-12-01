@@ -1,6 +1,6 @@
-# Smart Bill · ALP Database Group Kelompok 6
+# wondr SubSync · ALP Database Group Kelompok 6
 
-Ide: `Smart Bill (Manajemen Autodebet & Pengingat Tagihan)` · Tema: `Perbankan` · Awalan tabel: `K6_` · Anggota: `Kelompok 6 (Lita, Charles, Kris)`
+Ide: `wondr SubSync (Smart Recurring Hub — Manajemen Autodebet, Notifikasi H-X & Audit Transaksi)` · Tema: `Perbankan` · Awalan tabel: `K6_` · Anggota: `Kelompok 6 (Lita, Charles, Kris)`
 
 Repo ini berisi database ALP group dari sesi 21-23, dipresentasikan di akhir sesi 24, lalu diserahkan ke pengajar backend (Node.js/Express). Titik awalnya folder starter ide dari instruktur (`docs/product-brief.md`, `docs/erd.drawio.png`, `docs/data-dictionary.md`). Semua data simulasi: kode bertanda `SIM`, email `example.com`, tanpa data nasabah atau data internal bank.
 
@@ -34,36 +34,36 @@ flowchart LR
 
 ## Masalah dan pengguna
 
-**Ide:** Fitur *Smart Bill* terpusat untuk mengelola autodebet tagihan rutin dan langganan, mengirim pengingat sebelum jatuh tempo/debet, serta menyatukan riwayat transaksi tagihan nasabah.
+**Ide:** Fitur *wondr SubSync (Smart Recurring Hub)* terpusat untuk mengelola mandat autodebet tagihan utilitas dan langganan digital dengan otorisasi biometrik awal, preferensi notifikasi pengingat H-X yang fleksibel, deteksi anomali (*price hike* & *zombie subscription*), serta audit trail riwayat transaksi dan antrean *retry*.
 
 | Posisi ide | Isi |
 | --- | --- |
 | Jenis ide | Integrasi produk BNI yang sudah ada |
-| Produk BNI yang dikaitkan | wondr by BNI (menu Bayar/Beli & rekening sumber dana BNI) |
-| Titik integrasi di database | `K6_FUNDING_ACCOUNTS.account_number`, `K6_BILLER_CATALOG.biller_code`, serta `K6_SMART_BILL_TRANSACTIONS.execution_mode` (`AUTO_DEBIT` / `MANUAL_PAY`) dan `core_reference_no` |
+| Produk BNI yang dikaitkan | wondr by BNI (Mobile) & wondr SubSync Operations Portal (Web Admin BNI) |
+| Titik integrasi di database | `K6_ACCOUNTS.account_number` & `balance`, `K6_BILLERS.biller_code` & `endpoint_url` (Direct REST API), serta `K6_TRANSACTION_LOGS.idempotency_key` dan `response_code` |
 
 Integrasi disimulasikan di database group dengan data `SIM`, tanpa API atau data nasabah sungguhan.
 
 | Pengguna | Kebutuhan |
 | --- | --- |
-| Nasabah wondr by BNI | Mengatur jadwal autodebet bulanan, batas maksimum debet, pengingat sebelum tanggal debet, serta memantau riwayat tagihan terbayar/gagal dalam satu tempat |
-| Operator / Admin internal | Memantau katalog mitra tagihan (`biller`), status eksekusi autodebet (`SUCCESS`, `FAILED_FUNDS`, `FAILED_LIMIT`, `FAILED_API`), serta rekonsiliasi nomor referensi transaksi |
-| Auditor / Backend API | Mengakses data tervalidasi, laporan ringkasan, dan endpoint transaksi secara konsisten dengan kontrol peran |
+| Nasabah wondr by BNI (`NASABAH`) | Mendaftarkan mandat autodebet bulanan dengan verifikasi biometrik awal, mengatur preferensi notifikasi H-X / mute, memantau deteksi kenaikan tarif atau langganan tidak aktif, serta melihat riwayat transaksi |
+| Staf Operasional & Bisnis BNI (`ADMIN_OPS`, `ADMIN_BIZ`) | Mengelola katalog mitra biller Direct API (`FIXED` / `DYNAMIC`), memantau status eksekusi autodebet (`PENDING`, `SUCCESS`, `FAILED`, `RETRY_QUEUE`), serta analitik *Fee-Based Income* (`bni_fee`) |
+| Backend API & Scheduler | Menjalankan job pengingat H-X, job eksekusi autodebet hari H, dan pencatatan log transaksi yang idempoten secara konsisten dengan kontrol peran |
 
 ## Fitur MVP
 
-1. Login dengan role `ADMIN`, `OPERATOR`, `AUDITOR` melalui `K6_APP_USERS`.
-2. Manajemen profil nasabah (`K6_WONDR_USERS`) dan rekening sumber dana (`K6_FUNDING_ACCOUNTS`) termasuk pengecekan saldo dan status rekening.
-3. Katalog mitra tagihan (`K6_BILLER_CATALOG`) beserta kategori, jenis tagihan, biaya admin, dan dukungan autodebet.
-4. Pengaturan jadwal autodebet (`K6_SMART_BILL_SCHEDULES`) meliputi tanggal debet (`1..28`), batas maksimum debet, hari pengingat, persetujuan nasabah, dan status jadwal.
-5. Pengiriman dan pelacakan pengingat tagihan (`K6_BILL_REMINDERS`) sebelum tanggal debet (`H_MINUS_3`, `H_MINUS_1`, `LOW_BALANCE`).
-6. Pencatatan dan riwayat eksekusi pembayaran/autodebet (`K6_SMART_BILL_TRANSACTIONS`) beserta nomor referensi inti dan status eksekusi.
+1. Autentikasi & RBAC terpadu (`NASABAH`, `ADMIN_OPS`, `ADMIN_BIZ`) melalui `K6_USERS`.
+2. Manajemen rekening operasional nasabah (`K6_ACCOUNTS`) termasuk saldo riil (`balance >= 0`), mata uang, dan status rekening.
+3. Katalog mitra biller Direct API (`K6_BILLERS`) beserta kategori (`STREAMING`, `UTILITIES`, `SAAS`, `TELCO`), sifat tagihan (`FIXED` / `DYNAMIC`), `bni_fee`, `merchant_fee`, dan `regex_validator`.
+4. Pengaturan preferensi notifikasi personal (`K6_NOTIFICATION_PREFERENCES`) meliputi H-X (`days_before` 0..14), toggle *mute* (`is_enabled`), peringatan kenaikan tarif, dan peringatan ketidakaktifan.
+5. Pendaftaran mandat autodebet (`K6_SUBSCRIPTION_MANDATES`) meliputi tanggal siklus (`1..31`), bukti token biometrik awal, status mandat, nominal terakhir terdeteksi, dan flag *zombie subscription* (`is_inactivity_flagged`).
+6. Audit trail & antrean *retry* eksekusi autodebet (`K6_TRANSACTION_LOGS`) dilengkapi `idempotency_key` unik, `response_code`, `failure_reason`, dan `retry_count`.
 
 ## Cara menjalankan
 
 1. Pastikan container `oracle-alp` jalan (`docker ps` menunjukkan `(healthy)`).
 2. Buka `db/00-run-all.sql` di VS Code, pasang koneksi `KELOMPOK6 @ FREEPDB1`, tekan **F5**.
-3. Hasil akhir: Isi dengan output ringkasan jumlah baris per tabel `K6_` setelah menjalankan `00-run-all.sql` (`K6_WONDR_USERS`, `K6_FUNDING_ACCOUNTS`, `K6_BILLER_CATALOG`, `K6_SMART_BILL_SCHEDULES`, `K6_BILL_REMINDERS`, `K6_SMART_BILL_TRANSACTIONS`, `K6_APP_USERS`).
+3. Hasil akhir: Isi dengan output ringkasan jumlah baris per tabel `K6_` setelah menjalankan `00-run-all.sql` (`K6_USERS`, `K6_BILLERS`, `K6_ACCOUNTS`, `K6_NOTIFICATION_PREFERENCES`, `K6_SUBSCRIPTION_MANDATES`, `K6_TRANSACTION_LOGS`).
 4. Test aturan data: `db/03-test-invalid.sql`, **F5**. Semua perintah harus ditolak (`ORA-02290`, `ORA-00001`, `ORA-02292`).
 5. Test transaksi: `db/06-transaksi.sql`, **F5**.
 
@@ -105,35 +105,33 @@ flowchart TB
 
 | Relasi | Arti |
 | --- | --- |
-| `K6_WONDR_USERS 1:N K6_FUNDING_ACCOUNTS` | Satu nasabah wondr dapat memiliki satu atau lebih rekening sumber dana BNI |
-| `K6_WONDR_USERS 1:N K6_SMART_BILL_SCHEDULES` | Satu nasabah dapat mengatur beberapa jadwal autodebet tagihan |
-| `K6_FUNDING_ACCOUNTS 1:N K6_SMART_BILL_SCHEDULES` | Satu rekening sumber dana dapat membiayai beberapa jadwal autodebet |
-| `K6_BILLER_CATALOG 1:N K6_SMART_BILL_SCHEDULES` | Satu mitra tagihan dapat terdaftar pada banyak jadwal autodebet nasabah |
-| `K6_SMART_BILL_SCHEDULES 1:N K6_BILL_REMINDERS` | Satu jadwal autodebet dapat memicu beberapa notifikasi pengingat per periode tagihan |
-| `K6_SMART_BILL_SCHEDULES 1:N K6_SMART_BILL_TRANSACTIONS` | Satu jadwal autodebet menghasilkan catatan riwayat eksekusi pembayaran/debet |
-| `K6_FUNDING_ACCOUNTS 1:N K6_SMART_BILL_TRANSACTIONS` | Satu rekening sumber dana dapat terdebet pada banyak transaksi tagihan |
-| `K6_BILLER_CATALOG 1:N K6_SMART_BILL_TRANSACTIONS` | Satu mitra tagihan menjadi tujuan pembayaran pada banyak transaksi |
+| `K6_USERS 1:N K6_ACCOUNTS` | Satu pengguna (nasabah) dapat memiliki nol atau lebih rekening tabungan operasional BNI |
+| `K6_USERS 1:1 K6_NOTIFICATION_PREFERENCES` | Satu nasabah memiliki paling banyak satu set preferensi notifikasi pengingat H-X / mute |
+| `K6_USERS 1:N K6_SUBSCRIPTION_MANDATES` | Satu nasabah dapat membuat beberapa mandat autodebet untuk berbagai tagihan/langganan |
+| `K6_ACCOUNTS 1:N K6_SUBSCRIPTION_MANDATES` | Satu rekening operasional dapat mendanai beberapa mandat autodebet |
+| `K6_BILLERS 1:N K6_SUBSCRIPTION_MANDATES` | Satu mitra biller di katalog dapat didaftarkan pada banyak mandat autodebet nasabah |
+| `K6_SUBSCRIPTION_MANDATES 1:N K6_TRANSACTION_LOGS` | Satu mandat autodebet mengeksekusi dan menghasilkan banyak catatan log transaksi / retry |
 
 ## Aturan data penting
 
 | Aturan | Constraint | Alasan bisnis |
 | --- | --- | --- |
-| Tanggal debet bulanan dibatasi tanggal 1–28 | `ck_k6_schedules_debit_day` | Menghindari ketidakkonsistenan jadwal pada bulan dengan jumlah hari kurang dari 30/31 (seperti Februari) |
-| Batas maksimum debet harus lebih besar dari 0 | `ck_k6_schedules_max_limit` | Mencegah jadwal autodebet dibuat tanpa batas nominal positif yang jelas |
-| Saldo rekening dan total debet tidak boleh negatif | `ck_k6_funding_accounts_balance`, `ck_k6_trx_total_debited` | Menjaga integritas saldo rekening agar tidak terjadi overdraft/saldo minus |
-| Nomor referensi inti transaksi harus unik | `uq_k6_trx_core_ref` | Mencegah pencatatan ganda (*double posting*) untuk transaksi yang sama dari sistem inti |
-| Kombinasi user, biller, dan nomor pelanggan unik | `uq_k6_schedules_user_biller_cust` | Mencegah duplikasi jadwal autodebet untuk tagihan yang sama pada satu nasabah |
+| Tanggal siklus tagihan dibatasi 1–31 | `ck_k6_mandates_cycle` | Memastikan tanggal jatuh tempo bulanan valid sesuai kalender |
+| Pengingat notifikasi H-X dibatasi 0–14 hari | `ck_k6_notif_days` | Memberi fleksibilitas pengingat (0 = Hari H hingga H-14) tanpa nilai tidak wajar |
+| Saldo rekening tidak boleh negatif & nominal debet harus positif | `ck_k6_accounts_balance`, `ck_k6_tx_amount`, `ck_k6_tx_total` | Menjaga integritas saldo rekening agar tidak terjadi overdraft/saldo minus |
+| Kunci idempotensi transaksi harus unik | `uq_k6_tx_idempotency` | Mencegah pendebetan ganda (*double debit*) saat terjadi gangguan jaringan atau retry |
+| Kombinasi user, biller, dan ID pelanggan unik | `uq_k6_mandates_user_biller_ref` | Mencegah duplikasi mandat autodebet untuk layanan dan nomor pelanggan yang sama pada satu nasabah |
 
 ## Peta fitur → tabel → query
 
 | Fitur MVP | Tabel | Query / pola | Endpoint usulan |
 | --- | --- | --- | --- |
-| Login + role | `K6_APP_USERS` | `SELECT ... WHERE username = :u` | `POST /auth/login` |
-| Daftar rekening sumber dana nasabah | `K6_FUNDING_ACCOUNTS`, `K6_WONDR_USERS` | `SELECT ... WHERE user_id = :user_id` | `GET /users/:userId/accounts` |
-| Katalog biller pendukung autodebet | `K6_BILLER_CATALOG` | `SELECT ... WHERE is_autodebet_supported = 1 AND status = 'ACTIVE'` | `GET /billers` |
-| Kelola jadwal autodebet | `K6_SMART_BILL_SCHEDULES` | `SELECT` / `INSERT` / `UPDATE` jadwal per `user_id` | `GET /schedules`, `POST /schedules`, `PATCH /schedules/:id` |
-| Riwayat pengingat tagihan | `K6_BILL_REMINDERS`, `K6_SMART_BILL_SCHEDULES` | `SELECT ... WHERE schedule_id = :schedule_id` | `GET /schedules/:id/reminders` |
-| Riwayat & eksekusi transaksi Smart Bill | `K6_SMART_BILL_TRANSACTIONS`, `K6_FUNDING_ACCOUNTS` | `SELECT` riwayat & transaksi `UPDATE` saldo + `INSERT` transaksi | `GET /transactions`, `POST /transactions/auto-debit` |
+| Login + RBAC (`NASABAH`, `ADMIN_OPS`, `ADMIN_BIZ`) | `K6_USERS` | `SELECT ... WHERE email = :email` | `POST /auth/login` |
+| Daftar rekening operasional nasabah | `K6_ACCOUNTS`, `K6_USERS` | `SELECT ... WHERE user_id = :user_id` | `GET /users/:userId/accounts` |
+| Katalog biller Direct API | `K6_BILLERS` | `SELECT ... WHERE status = 'ACTIVE'` | `GET /billers`, `POST /admin/billers` |
+| Preferensi notifikasi H-X / mute | `K6_NOTIFICATION_PREFERENCES` | `SELECT` / `UPDATE` berdasarkan `user_id` | `GET /users/:userId/notif-preferences`, `PUT /users/:userId/notif-preferences` |
+| Kelola mandat autodebet & biometrik | `K6_SUBSCRIPTION_MANDATES` | `SELECT` / `INSERT` / `PATCH` per `user_id` | `GET /mandates`, `POST /mandates`, `PATCH /mandates/:id` |
+| Eksekusi autodebet & audit trail | `K6_TRANSACTION_LOGS`, `K6_ACCOUNTS` | `SELECT` riwayat & transaksi `UPDATE` saldo + `INSERT` log | `GET /transactions`, `POST /transactions/auto-debit` |
 
 ## Laporan untuk dashboard
 
@@ -141,17 +139,17 @@ Tempel hasil `SELECT * FROM k6_lap_ringkasan` setelah menjalankan `05-laporan.sq
 
 | View | Hasil |
 | --- | --- |
-| `K6_LAP_TANPA_PASANGAN` | Menampilkan nasabah simulasi tanpa jadwal autodebet (`CIF-SIM-004` dan/atau data `UJI` sesuai kondisi tabel) |
+| `K6_LAP_TANPA_PASANGAN` | Menampilkan nasabah simulasi tanpa mandat autodebet (`CIF-SIM-004`) |
 | `K6_CEK_VALIDASI` | 0 baris |
-| `K6_QUERY_UTAMA` | Daftar transaksi `SUCCESS` pada rentang waktu yang difilter di view |
+| `K6_QUERY_UTAMA` | Daftar log transaksi `SUCCESS` pada rentang waktu yang difilter di view (`2026-03-01` s/d `< 2026-04-01`) |
 
 ## Pertanyaan bisnis
 
 | Pertanyaan | Dijawab oleh |
 | --- | --- |
-| Berapa total transaksi berhasil dan total nominal debet per kategori serta mitra tagihan (di luar data uji)? | `K6_LAP_RINGKASAN` (`k6_lap_ringkasan`) |
-| Nasabah mana saja yang terdaftar tetapi belum memiliki jadwal autodebet aktif? | `K6_LAP_TANPA_PASANGAN` (`k6_lap_tanpa_pasangan`) |
-| Apakah ada transaksi berstatus `SUCCESS` yang nilai `total_debited`-nya tidak sama dengan `bill_amount + admin_fee`? | `K6_CEK_VALIDASI` (`k6_cek_validasi`) |
+| Berapa total transaksi berhasil, total nominal debet, dan total *Fee-Based Income* BNI per kategori serta biller (di luar data uji)? | `K6_LAP_RINGKASAN` (`k6_lap_ringkasan`) |
+| Nasabah mana saja yang terdaftar tetapi belum memiliki mandat autodebet aktif? | `K6_LAP_TANPA_PASANGAN` (`k6_lap_tanpa_pasangan`) |
+| Apakah ada transaksi berstatus `SUCCESS` yang nilai `total_debited`-nya tidak sama dengan `amount + fee_amount`? | `K6_CEK_VALIDASI` (`k6_cek_validasi`) |
 
 ## Bukti cek
 
@@ -161,7 +159,7 @@ Tempel hasil `SELECT * FROM k6_lap_ringkasan` setelah menjalankan `05-laporan.sq
 | `cek-lab.sql` sesi 22 | Tempel skor `Subtotal otomatis` (mis. `XX / 80`) |
 | `cek-lab.sql` sesi 23 | Tempel skor `Subtotal otomatis` (mis. `XX / 80`) |
 | `00-run-all.sql` dua kali berturut-turut | Tempel status `PASS` / hasil eksekusi 2x tanpa error |
-| Plan query utama | cost `X` → `Y` (`INDEX RANGE SCAN` pada `K6_IDX_TRX_STATUS_EXEC_AT`) |
+| Plan query utama | cost `X` → `Y` (`INDEX RANGE SCAN` pada `K6_IDX_TX_STATUS_EXEC_AT`) |
 
 ## Alur presentasi (5 menit)
 
