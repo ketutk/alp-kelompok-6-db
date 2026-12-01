@@ -12,6 +12,8 @@
 
 -- Tampilkan jumlah baris pada setiap tabel yang dibuat oleh 01-ddl.sql.
 SELECT 'K6_USERS' AS tabel, COUNT(*) AS jumlah FROM k6_users
+UNION ALL SELECT 'K6_ADMIN_USERS', COUNT(*) FROM k6_admin_users
+UNION ALL SELECT 'K6_REFRESH_TOKENS', COUNT(*) FROM k6_refresh_tokens
 UNION ALL SELECT 'K6_BILLERS', COUNT(*) FROM k6_billers
 UNION ALL SELECT 'K6_ACCOUNTS', COUNT(*) FROM k6_accounts
 UNION ALL SELECT 'K6_NOTIFICATION_PREFERENCES', COUNT(*) FROM k6_notification_preferences

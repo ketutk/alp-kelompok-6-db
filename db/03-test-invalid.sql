@@ -14,8 +14,20 @@ VALUES (
     400000.00, 2500.00, 402500.00, 'SUCCESS', '200', 0, 'IDEM-SIM-20261115-001'
 );
 
--- 3. Menghapus nasabah parent yang masih dirujuk child. Expected: ORA-02292 (fk_k6_accounts_user / fk_k6_notif_user / fk_k6_mandates_user)
+-- 3. Menghapus nasabah parent yang masih dirujuk child. Expected: ORA-02292 (fk_k6_accounts_user / fk_k6_notif_user / fk_k6_mandates_user / fk_k6_rt_user)
 DELETE FROM k6_users
 WHERE cif_number = 'CIF-SIM-001';
+
+-- 4. Refresh token dengan user_id dan admin_id terisi bersamaan (melanggar Exclusive Arc). Expected: ORA-02290 (ck_k6_rt_owner)
+INSERT INTO k6_refresh_tokens (
+    user_id, admin_id, token_hash, device_info, expires_at
+)
+VALUES (
+    (SELECT user_id FROM k6_users WHERE cif_number = 'CIF-SIM-001'),
+    (SELECT admin_id FROM k6_admin_users WHERE username = 'ops_sim'),
+    'RT-HASH-SIM-INVALID-ARC',
+    'Invalid Dual Owner Test',
+    SYSTIMESTAMP + INTERVAL '1' DAY
+);
 
 ROLLBACK;

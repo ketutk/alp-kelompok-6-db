@@ -26,8 +26,7 @@ SELECT
     u.status
 FROM k6_users u
 LEFT JOIN k6_subscription_mandates m ON m.user_id = u.user_id
-WHERE u.role = 'NASABAH'
-  AND m.mandate_id IS NULL;
+WHERE m.mandate_id IS NULL;
 
 -- 3. Validasi: tampilkan transaksi sukses dengan total_debited <> amount + fee_amount (sehat = 0 baris)
 CREATE OR REPLACE VIEW k6_cek_validasi AS

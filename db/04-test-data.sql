@@ -1,14 +1,13 @@
 -- 04 Test data untuk optimasi (Lab sesi 23) - Penanda UJI agar laporan data SIM tetap bersih
 
 -- 1. Parent test (500 nasabah UJI)
-INSERT INTO k6_users (cif_number, email, password_hash, full_name, phone_number, role, status)
+INSERT INTO k6_users (cif_number, email, password_hash, full_name, phone_number, status)
 SELECT
     'CIF-UJI-' || LPAD(LEVEL, 4, '0'),
     'uji' || LEVEL || '@example.com',
     'HASH-UJI-BUKAN-PASSWORD',
     'Nasabah Uji ' || LEVEL,
     '0899' || LPAD(LEVEL, 8, '0'),
-    'NASABAH',
     'ACTIVE'
 FROM dual
 CONNECT BY LEVEL <= 500;
